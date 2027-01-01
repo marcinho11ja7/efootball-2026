@@ -213,7 +213,7 @@
 .peak-table tr.peak-row { cursor: pointer; }
 .peak-table tr.peak-row:hover { background: rgba(16, 185, 129, 0.08); }
 
-/* 7 赛季台账积分分档着色：2400+ 鎏金绯红流光艺术字 / 2300+ 青翠冰蓝 / 2300以下柔和灰蓝 */
+/* 7 赛季台账积分分档着色：2400+ 鎏金绯红流光艺术字 / 2300+ 星耀紫高亮徽章 / 2300以下低调灰 */
 .peak-tbl-main {
   display: flex;
   align-items: center;
@@ -227,27 +227,30 @@
   vertical-align: middle;
 }
 .peak-tbl-pts.is-base {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.78;
 }
 .peak-tbl-pts.is-2300 {
-  font-size: 16.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  padding: 2px 9px;
+  border-radius: 7px;
+  color: #d8b4fe;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(99, 102, 241, 0.18));
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.24);
 }
 [data-theme="light"] .peak-tbl-pts.is-2300 {
-  background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #7e22ce;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.12), rgba(99, 102, 241, 0.1));
+  border-color: rgba(147, 51, 234, 0.42);
+  box-shadow: 0 1px 4px rgba(147, 51, 234, 0.14);
 }
 .peak-tbl-pts.is-2400 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.04em;
@@ -265,7 +268,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.52));
+  filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.55));
   animation: peakPtsShimmer 2.8s linear infinite;
 }
 [data-theme="light"] .peak-tbl-pts.is-2400 {
