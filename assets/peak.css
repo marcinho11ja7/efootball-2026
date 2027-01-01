@@ -433,9 +433,11 @@
   align-items: stretch;
   width: 100%;
 }
-.squad-yaxis {
-  width: 48px;
-  height: 245px;
+.svg-chart-wrap .squad-yaxis {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 245px !important;
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -455,10 +457,12 @@
   background: rgba(148, 163, 184, 0.32);
   border-radius: 999px;
 }
-.squad-scroll-svg {
+.svg-chart-wrap .squad-scroll-svg {
   display: block;
+  min-width: 0 !important;
+  max-width: none !important;
   flex-shrink: 0;
-  height: 245px;
+  height: 245px !important;
 }
 .squad-focus-pill {
   position: absolute;
