@@ -168,7 +168,7 @@
       minV = 45; maxV = 76;
       yTicks = [50, 55, 60, 65, 70, 75];
       fmtVal = (v) => `${v}%`;
-      tipText = "提示：26.S1 与 26.S2 无胜率截图，以虚线连接前后赛季";
+      tipText = "提示：2026 S1 与 2026 S2 无胜率截图，以虚线连接前后赛季";
     }
     $("#peakChartTip").textContent = tipText;
 

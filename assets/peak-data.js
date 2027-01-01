@@ -7,7 +7,7 @@ window.EFOOTBALL_DATA.peak = {
   seasons: [
     {
       id: "2025-S5",
-      short: "25.S5",
+      short: "2025 S5",
       name: "2025 S5 赛季",
       period: "2025.11 – 2025.12",
       dahao: {
@@ -23,7 +23,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S1",
-      short: "26.S1",
+      short: "2026 S1",
       name: "2026 S1 赛季",
       period: "2026.01 – 2026.02",
       dahao: {
@@ -39,7 +39,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S2",
-      short: "26.S2",
+      short: "2026 S2",
       name: "2026 S2 赛季",
       period: "2026.03 – 2026.04",
       dahao: {
@@ -55,7 +55,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S3",
-      short: "26.S3",
+      short: "2026 S3",
       name: "2026 S3 赛季",
       period: "2026.05 – 2026.06",
       dahao: {
@@ -71,7 +71,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S4",
-      short: "26.S4",
+      short: "2026 S4",
       name: "2026 S4 赛季",
       period: "2026.07 – 2026.08",
       dahao: {
@@ -87,7 +87,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S5",
-      short: "26.S5",
+      short: "2026 S5",
       name: "2026 S5 赛季",
       period: "2026.09 – 2026.10",
       dahao: {
@@ -103,7 +103,7 @@ window.EFOOTBALL_DATA.peak = {
     },
     {
       id: "2026-S6",
-      short: "26.S6",
+      short: "2026 S6",
       name: "2026 S6 赛季",
       period: "2026.11 – 2026.12",
       dahao: {
