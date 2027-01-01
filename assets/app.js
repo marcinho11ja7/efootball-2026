@@ -137,10 +137,10 @@
 
       const applyScroll = () => {
         if (typeof snap.scrollY === "number" && (snap.scrollY > 0 || !snap.anchorId)) {
-          window.scrollTo({ top: snap.scrollY, behavior: "auto" });
+          window.scrollTo({ top: snap.scrollY, behavior: "instant" });
         } else if (snap.anchorId) {
           const el = document.getElementById(snap.anchorId);
-          if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+          if (el) el.scrollIntoView({ behavior: "instant", block: "start" });
         }
       };
       requestAnimationFrame(() => {
