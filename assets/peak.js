@@ -318,8 +318,9 @@
       const wr = r.winRate !== null ? `${r.winRate}%` : "—";
       const rec = r.games !== null ? `${r.games}场(${r.wins}胜/${r.draws}平/${r.losses}负)` : "仅主榜截图";
       const str = r.maxStreak !== null ? ` · ${r.maxStreak}连胜` : "";
+      const ptsCls = r.points >= 2400 ? "peak-tbl-pts is-2400" : r.points >= 2300 ? "peak-tbl-pts is-2300" : "peak-tbl-pts is-base";
       return `
-        <div><strong>${r.points}分</strong> ${rankTag(r.rank)}</div>
+        <div class="peak-tbl-main"><span class="${ptsCls}">${r.points}分</span> ${rankTag(r.rank)}</div>
         <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">胜率 ${wr} · ${rec}${str}</div>
       `;
     };
