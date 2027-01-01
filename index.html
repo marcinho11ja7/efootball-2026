@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="实况2026" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='24'%3EeF26%3C/text%3E%3C/svg%3E" />
+  <title>实况足球 2026 年度档案 · 抽球 / 金币 / 阵容 / 号码 / 巅峰赛</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/jerseys.css" />
+  <link rel="stylesheet" href="assets/peak.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchPage('draws', true)">
+        <span class="brand-badge">eF26</span>
+        <div class="brand-text">
+          <h1>实况足球 2026 档案</h1>
+          <span class="brand-sub">大小号年度台账</span>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" id="primaryTabs" aria-label="主板块切换">
+        <button class="ptab active" data-page="draws"><span>🎟️</span> 抽球记录</button>
+        <button class="ptab" data-page="coins"><span>🪙</span> 金币记录</button>
+        <button class="ptab" data-page="squads"><span>🛡️</span> 阵容记录</button>
+        <button class="ptab" data-page="jerseys"><span>👕</span> 号码记录</button>
+        <button class="ptab" data-page="peak"><span>🏆</span> 巅峰赛记录</button>
+      </nav>
+
+      <div class="search-wrap" id="searchWrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="globalSearch"
+          type="search"
+          autocomplete="off"
+          placeholder="检索球星 / 卡池 / 队套 / 号码 / 高光券 …（按 /）"
+        />
+        <button id="clearSearchBtn" class="clear-btn hidden" title="清空检索">✕</button>
+        <div id="searchSuggest" class="search-suggest hidden"></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="exportCsvBtn" title="导出完整抽球台账 CSV">导出 CSV</button>
+        <button class="icon-btn" id="themeToggleBtn" title="切换深浅主题">☀ 浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-shell">
+    <aside class="sidebar" id="sidebar">
+      <div id="sideDraws" class="side-page-group">
+        <div class="side-block">
+          <div class="side-title">抽球页内导航</div>
+          <nav class="side-nav">
+            <a href="#overview" class="side-link active" data-sec="overview"><span>📊</span> 年度总览与名场面</a>
+            <a href="#tenPullDist" class="side-link" data-sec="tenPullDist"><span>📈</span> 10连高光券分布</a>
+            <a href="#draws" class="side-link" data-sec="draws"><span>🎟️</span> 抽球图鉴与检索</a>
+            <a href="#players" class="side-link" data-sec="players"><span>⭐</span> 出货球星名录</a>
+          </nav>
+        </div>
+        <div class="side-block">
+          <div class="side-title">一键快捷场景</div>
+          <div class="quick-presets" id="quickPresets"></div>
+        </div>
+        <div class="side-block">
+          <div class="side-title">按月份直达抽球</div>
+          <div class="month-toc" id="sidebarMonths"></div>
+        </div>
+      </div>
+
+      <div id="sideCoins" class="side-page-group hidden">
+        <div class="side-block">
+          <div class="side-title">金币页内导航</div>
+          <nav class="side-nav">
+            <a href="#coins" class="side-link active" data-sec="coins"><span>📈</span> 金币走势与花销</a>
+            <a href="#coinLedgerBox" class="side-link" data-sec="coinLedgerBox"><span>📒</span> 15个月完整台账</a>
+            <a href="#boxes" class="side-link" data-sec="boxes"><span>📦</span> 元旦箱式对比</a>
+          </nav>
+        </div>
+      </div>
+
+      <div id="sideSquads" class="side-page-group hidden">
+        <div class="side-block">
+          <div class="side-title">阵容页内导航</div>
+          <nav class="side-nav">
+            <a href="#squadTrend" class="side-link active" data-sec="squadTrend"><span>📈</span> 整体实力走势</a>
+            <a href="#squadTimeline" class="side-link" data-sec="squadTimeline"><span>🛡️</span> 阵容演进记录</a>
+          </nav>
+        </div>
+        <div class="side-block">
+          <div class="side-title">按时间直达阵容</div>
+          <div class="side-note">注：所有月份均指当月最后一天</div>
+          <div class="month-toc" id="sidebarSquadDates"></div>
+        </div>
+      </div>
+
+      <div id="sideJerseys" class="side-page-group hidden">
+        <div class="side-block">
+          <div class="side-title">号码页内导航</div>
+          <nav class="side-nav">
+            <a href="#jerseyStageSec" class="side-link active" data-sec="jerseyStageSec"><span>📺</span> 赛前转播阵型</a>
+            <a href="#jerseyTableSec" class="side-link" data-sec="jerseyTableSec"><span>📋</span> 23人号码明细</a>
+          </nav>
+        </div>
+        <div class="side-block">
+          <div class="side-title">5 支队伍直达</div>
+          <div class="side-jersey-list" id="sidebarJerseyTeams"></div>
+        </div>
+      </div>
+
+      <div id="sidePeak" class="side-page-group hidden">
+        <div class="side-block">
+          <div class="side-title">巅峰赛页内导航</div>
+          <nav class="side-nav">
+            <a href="#peakOverview" class="side-link active" data-sec="peakOverview"><span>🏆</span> 巅峰荣誉总览</a>
+            <a href="#peakCharts" class="side-link" data-sec="peakCharts"><span>📈</span> 7赛季走势图</a>
+            <a href="#peakTableSec" class="side-link" data-sec="peakTableSec"><span>📊</span> 赛季完整台账</a>
+            <a href="#peakCardsSec" class="side-link" data-sec="peakCardsSec"><span>🖼️</span> 赛季战绩图鉴</a>
+          </nav>
+        </div>
+        <div class="side-block">
+          <div class="side-title">按赛季直达</div>
+          <div class="month-toc" id="sidebarPeakSeasons"></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <!-- ==================== 板块一：抽球记录 ==================== -->
+      <div id="page-draws" class="page-view">
+        <section id="overview" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>年度总览 · 大小号双端对比</h2>
+            </div>
+            <div class="head-badges" id="overviewSummaryBadge"></div>
+          </div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="sub-head">
+            <h3>🔥 2026 欧气名场面（点击直达原记录）</h3>
+          </div>
+          <div class="hof-grid" id="hofGrid"></div>
+        </section>
+
+        <section id="tenPullDist" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>10连高光券 · 单发出货分布图（普通卡池）</h2>
+              <p class="section-desc">统计全部 49 发普通高光池 10 连高光券（<span class="txt-dahao">大号 27 发</span> · <span class="txt-xiaohao">小号 22 发</span>），殿堂之路已单独统计；点击任意柱子可展开并直达对应记录</p>
+            </div>
+            <div class="seg-group" id="tenPullMode">
+              <button class="seg-btn active" data-mode="compare">大小号对比</button>
+              <button class="seg-btn" data-mode="combined">双号合并</button>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="dist-pills" id="tenPullPills"></div>
+            <div class="svg-chart-wrap" id="tenPullChartWrap"></div>
+            <div class="dist-detail hidden" id="tenPullDetail"></div>
+            <div class="dist-footnote">
+              口径说明：本分布图仅统计普通高光池 10 连（共 49 发 490 张，合计出货 46 个）；<b>殿堂之路已单独统计</b>（大号 3.3 共 70 张出 8 个；小号 2.26 + 6.28 共 70 张出 7 个，双号合计 140 张出 15 个）；9.19 零散单抽（双号共 4 张出 1 个）未计入 10 连分布图。
+            </div>
+          </div>
+        </section>
+
+        <section id="draws" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>抽球图鉴与极速检索</h2>
+              <p class="section-desc" id="drawResultSummary">共 52 条抽球记录（大号 24 条 · 小号 28 条）</p>
+            </div>
+            <div class="view-controls">
+              <select id="sortSelect" class="select-ctrl" aria-label="排序方式">
+                <option value="date-desc">时间倒序（最新在前）</option>
+                <option value="date-asc">时间正序（最早在前）</option>
+                <option value="coins-desc">金币花费从高到低</option>
+                <option value="tickets-desc">高光券投入从多到少</option>
+              </select>
+              <div class="seg-group" id="viewModeGroup">
+                <button class="seg-btn active" data-view="cards">图鉴卡片</button>
+                <button class="seg-btn" data-view="table">紧凑表格</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-row">
+              <span class="filter-label">账号</span>
+              <div class="chip-group" id="filterAccount"></div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">消耗</span>
+              <div class="chip-group" id="filterCategory"></div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">结果</span>
+              <div class="chip-group" id="filterOutcome"></div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">月份</span>
+              <div class="chip-group chip-scroll" id="filterMonth"></div>
+            </div>
+            <div class="active-filter-bar hidden" id="activeFilterBar"></div>
+          </div>
+
+          <div id="drawContainer" class="draw-list"></div>
+        </section>
+
+        <section id="players" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>2026 出货球星名录索引</h2>
+              <p class="section-desc">按球星姓氏拼音（A–Z）先后排列，点击字母直达姓氏分组，点击球星卡查看全部出货记录</p>
+            </div>
+            <div class="seg-group" id="playerOwnerFilter">
+              <button class="seg-btn active" data-owner="all">全部球星</button>
+              <button class="seg-btn" data-owner="both">双号都有</button>
+              <button class="seg-btn seg-dahao" data-owner="dahao">大号</button>
+              <button class="seg-btn seg-xiaohao" data-owner="xiaohao">小号</button>
+            </div>
+          </div>
+          <div class="alpha-bar" id="playerAlphaBar"></div>
+          <div class="player-index-groups" id="playerIndexGrid"></div>
+        </section>
+      </div>
+      <!-- ==================== 板块二：金币记录 ==================== -->
+      <div id="page-coins" class="page-view hidden">
+        <section id="coins" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>金币走势与月度收支</h2>
+              <p class="section-desc">点击图表中任意月份节点，可直接查看明细并一键跳转至该月抽球记录（9 月结余漏记，以虚线连接）</p>
+            </div>
+            <div class="seg-group" id="coinChartMode">
+              <button class="seg-btn active" data-mode="balance">月末结余走势</button>
+              <button class="seg-btn" data-mode="spend">月度金币花销</button>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="leg-item txt-dahao"><i class="dot dot-dahao"></i>大号</span>
+              <span class="leg-item txt-xiaohao"><i class="dot dot-xiaohao"></i>小号</span>
+              <span class="leg-tip">提示：点击任意月份可一键查看当月抽球</span>
+            </div>
+            <div class="svg-chart-wrap" id="coinChartWrap"></div>
+            <div class="month-inspector hidden" id="monthInspector"></div>
+          </div>
+        </section>
+
+        <section id="coinLedgerBox" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>15 个月完整金币与整万里程碑台账（2025.10 – 2026.12）</h2>
+              <p class="section-desc">点击有抽球记录的行，可直接切换到「抽球记录」查看当月明细</p>
+            </div>
+          </div>
+          <div class="chart-card" style="padding:12px">
+            <div class="table-scroll" style="margin-top:0">
+              <table class="data-table" id="coinLedgerTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <section id="boxes" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>元旦梦幻精选连锁箱式 · 精选券消耗对比</h2>
+              <p class="section-desc">无放回箱式规则：每 1 张精选券抽 4 人（5 连抽 20 人），消耗精选券 = (总人数 − 剩余人数) ÷ 4</p>
+            </div>
+            <button class="ghost-btn" onclick="jumpToPool('喜迎元旦')">前往抽球记录看原图 →</button>
+          </div>
+          <div class="box-summary-bar" id="boxSummaryBar"></div>
+          <div class="box-grid" id="boxGrid"></div>
+        </section>
+      </div>
+
+      <!-- ==================== 板块三：阵容记录 ==================== -->
+      <div id="page-squads" class="page-view hidden">
+        <section id="squadTrend" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>整体实力演进趋势</h2>
+              <p class="section-desc">记录 2025.06 – 2026.12 期间双号整体实力演进（中间未标实力值的月份以虚线连接，点击节点可直达对应阵容）</p>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="leg-item txt-dahao"><i class="dot dot-dahao"></i>大号（3178 → 3282）</span>
+              <span class="leg-item txt-xiaohao"><i class="dot dot-xiaohao"></i>小号（3216 → 3272）</span>
+              <span class="leg-tip">点击折线节点直达该时期阵容</span>
+            </div>
+            <div class="svg-chart-wrap" id="squadRatingChartWrap"></div>
+          </div>
+        </section>
+
+        <section id="squadTimeline" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>阵容演进记录（2025.06 – 2026.12）</h2>
+              <p class="section-desc"><span id="squadResultSummary">共 17 个时间节点（大号 10 期 · 小号 7 期）</span></p>
+            </div>
+            <div class="view-controls">
+              <div class="seg-group" id="squadAccountFilter">
+                <button class="seg-btn active" data-acc="all">全部 (17)</button>
+                <button class="seg-btn seg-dahao" data-acc="dahao">大号 (10)</button>
+                <button class="seg-btn seg-xiaohao" data-acc="xiaohao">小号 (7)</button>
+              </div>
+              <select id="squadSortSelect" class="select-ctrl" aria-label="阵容排序">
+                <option value="date-desc">时间倒序（最新在前）</option>
+                <option value="date-asc">时间正序（最早在前）</option>
+              </select>
+            </div>
+          </div>
+          <div id="squadContainer" class="squad-list"></div>
+        </section>
+      </div>
+
+      <!-- ==================== 板块四：号码记录 ==================== -->
+      <div id="page-jerseys" class="page-view hidden">
+        <section id="jerseyStageSec" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>赛前官方转播 · 球队球衣号码档案</h2>
+              <p class="section-desc">收录 5 支定稿阵容共 115 人次（<span class="txt-dahao">大号主力 + 3 队套</span> · <span class="txt-xiaohao">小号主力</span>），每队 1–999 零重复，点击任意球员查看号码依据</p>
+            </div>
+            <div class="jersey-head-actions">
+              <div class="seg-group" id="plDisplayMode">
+                <button class="seg-btn active" data-mode="photo">🃏 球员卡面</button>
+                <button class="seg-btn" data-mode="kit">👕 球衣视图</button>
+              </div>
+              <button class="pl-action-btn primary" id="plReplayBtn" title="重播英超风格赛前逐线入场动画">▶ 赛前播报</button>
+              <button class="pl-action-btn" id="plScreenshotBtn" title="查看游戏内阵容原图">📸 游戏原图</button>
+            </div>
+          </div>
+
+          <div class="jersey-team-tabs" id="jerseyTeamTabs"></div>
+          <div id="jerseyBroadcastStage" class="pl-broadcast-shell"></div>
+          <div id="jerseySpotlight" class="pl-spotlight hidden"></div>
+        </section>
+
+        <section id="jerseyTableSec" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2 id="jerseyTableTitle">23 人完整球衣号码明细</h2>
+              <p class="section-desc" id="jerseyTableSub">按首发与替补分组展示，可切换按球衣号码从小到大排序</p>
+            </div>
+            <div class="seg-group" id="jerseyTableSort">
+              <button class="seg-btn active" data-sort="role">首发 / 替补分组</button>
+              <button class="seg-btn" data-sort="number">号码从小到大</button>
+            </div>
+          </div>
+          <div class="chart-card" style="padding:12px">
+            <div class="table-scroll" style="margin-top:0">
+              <table class="data-table jersey-table" id="jerseyDetailTable"></table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== 板块五：巅峰赛记录 ==================== -->
+      <div id="page-peak" class="page-view hidden">
+        <section id="peakOverview" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>手动巅峰赛 · 双号年度荣誉总览</h2>
+              <p class="section-desc">收录 2025 S5 – 2026 S6 共 7 个赛季（<span class="txt-dahao">大号 marcidon</span> · <span class="txt-xiaohao">小号 黄金错甲巴西龟</span>）</p>
+            </div>
+            <div class="head-badges" id="peakSummaryBadges"></div>
+          </div>
+          <div class="peak-kpi-grid" id="peakKpiGrid"></div>
+        </section>
+
+        <section id="peakCharts" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>7 赛季双号走势对比</h2>
+              <p class="section-desc">悬停或点按节点查看精确数据，点击赛季节点可直达下方赛季战绩卡（排名图越靠上名次越高）</p>
+            </div>
+            <div class="seg-group" id="peakChartMode">
+              <button class="seg-btn active" data-mode="points">📈 巅峰积分</button>
+              <button class="seg-btn" data-mode="rank">🏅 赛季排名</button>
+              <button class="seg-btn" data-mode="winRate">🎯 赛季胜率</button>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="leg-item txt-dahao"><i class="dot dot-dahao"></i>大号 · marcidon</span>
+              <span class="leg-item txt-xiaohao"><i class="dot dot-xiaohao"></i>小号 · 黄金错甲巴西龟</span>
+              <span class="leg-tip" id="peakChartTip">提示：点击任意节点直达该赛季战绩卡片</span>
+            </div>
+            <div class="svg-chart-wrap" id="peakChartWrap"></div>
+          </div>
+        </section>
+
+        <section id="peakTableSec" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>7 赛季双号完整战绩台账</h2>
+              <p class="section-desc">点击任意赛季行可直接跳转查看该赛季高清结算截图</p>
+            </div>
+          </div>
+          <div class="chart-card" style="padding:12px">
+            <div class="table-scroll" style="margin-top:0">
+              <table class="data-table peak-table" id="peakLedgerTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <section id="peakCardsSec" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>逐赛季双号战绩图鉴（点击原图放大查看）</h2>
+              <p class="section-desc" id="peakCardsSub">共 7 个赛季 · 14 份完整结算档案</p>
+            </div>
+            <div class="view-controls">
+              <div class="seg-group" id="peakAccountFilter">
+                <button class="seg-btn active" data-acc="all">双号对比</button>
+                <button class="seg-btn seg-dahao" data-acc="dahao">大号 marcidon</button>
+                <button class="seg-btn seg-xiaohao" data-acc="xiaohao">小号 黄金错甲巴西龟</button>
+              </div>
+              <select id="peakSortSelect" class="select-ctrl" aria-label="巅峰赛排序">
+                <option value="desc">最新赛季在前</option>
+                <option value="asc">最早赛季在前</option>
+              </select>
+            </div>
+          </div>
+          <div id="peakCardsList" class="peak-seasons-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-tabbar" id="mobileTabbar">
+    <button class="tab-item active" data-page="draws"><span>🎟️</span><b>抽球</b></button>
+    <button class="tab-item" data-page="coins"><span>🪙</span><b>金币</b></button>
+    <button class="tab-item" data-page="squads"><span>🛡️</span><b>阵容</b></button>
+    <button class="tab-item" data-page="jerseys"><span>👕</span><b>号码</b></button>
+    <button class="tab-item" data-page="peak"><span>🏆</span><b>巅峰赛</b></button>
+  </nav>
+
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-backdrop" id="lbBackdrop"></div>
+    <div class="lb-stage">
+      <div class="lb-topbar">
+        <div class="lb-caption" id="lbCaption"></div>
+        <div class="lb-meta">
+          <div class="lb-zoom-bar">
+            <button class="lb-zbtn" id="lbZoomOut" title="缩小 (-)">−</button>
+            <button class="lb-zbtn lb-zpct" id="lbZoomReset" title="复位适应屏幕 (0)">100%</button>
+            <button class="lb-zbtn" id="lbZoomIn" title="放大 (+)">+</button>
+            <button class="lb-zbtn lb-zfit" id="lbZoomFitW" title="一键放大至舒适阅读宽度（按住鼠标自由拖动）">适宽放大</button>
+          </div>
+          <span id="lbCounter"></span>
+          <button class="lb-close" id="lbClose" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="lb-img-wrap">
+        <button class="lb-nav lb-prev" id="lbPrev" title="上一张 (←)">‹</button>
+        <img id="lbImg" src="" alt="" draggable="false" />
+        <button class="lb-nav lb-next" id="lbNext" title="下一张 (→)">›</button>
+      </div>
+      <div class="lb-thumbs" id="lbThumbs"></div>
+    </div>
+  </div>
+
+  <button id="backToTopBtn" class="back-to-top hidden" title="返回顶部" aria-label="返回顶部">↑</button>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/jerseys-data.js"></script>
+  <script src="assets/jerseys-badges.js"></script>
+  <script src="assets/jerseys.js"></script>
+  <script src="assets/peak-data.js"></script>
+  <script src="assets/peak.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
