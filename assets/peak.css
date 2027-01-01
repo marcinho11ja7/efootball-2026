@@ -261,12 +261,12 @@
     #f97316 86%,
     #f59e0b 100%
   );
-  background-size: 240% 100%;
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.52));
-  animation: peakPtsShimmer 3.2s linear infinite;
+  animation: peakPtsShimmer 2.8s linear infinite;
 }
 [data-theme="light"] .peak-tbl-pts.is-2400 {
   background: linear-gradient(
@@ -277,7 +277,7 @@
     #ea580c 72%,
     #d97706 100%
   );
-  background-size: 240% 100%;
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -285,7 +285,7 @@
 }
 @keyframes peakPtsShimmer {
   0% { background-position: 0% 50%; }
-  100% { background-position: 240% 50%; }
+  100% { background-position: 200% 50%; }
 }
 
 /* 5 个顶部导航 Tab 在中等宽屏保持舒适紧凑 */
