@@ -65,7 +65,7 @@
       window.JERSEY_MODULE.onTabEnter();
     }
     if (page === "squads" && !state.squadChartInited) {
-      requestAnimationFrame(() => scrollSquadChartToYear(2026, false));
+      requestAnimationFrame(() => scrollSquadChartToEdge("right", false));
     }
     if (history.replaceState) history.replaceState(null, "", "#tab-" + page);
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1336,10 +1336,10 @@
     }, 60);
   };
 
-  function scrollSquadChartToYear(year, smooth = true) {
+  function scrollSquadChartToEdge(edge, smooth = true) {
     const vp = $("#squadRatingChartWrap .squad-scroll-viewport");
     if (!vp || vp.scrollWidth <= vp.clientWidth) return;
-    const target = year === 2025 ? 0 : vp.scrollWidth - vp.clientWidth;
+    const target = edge === "left" ? 0 : vp.scrollWidth - vp.clientWidth;
     if (smooth) vp.scrollTo({ left: target, behavior: "smooth" });
     else vp.scrollLeft = target;
     state.squadChartInited = true;
@@ -1347,48 +1347,62 @@
   }
 
   function syncSquadChartNav(vp) {
-    const b25 = $("#squadChart2025Btn");
-    const b26 = $("#squadChart2026Btn");
-    if (!vp || !b25 || !b26) return;
+    const bL = $("#squadChart2025Btn");
+    const bR = $("#squadChart2026Btn");
+    if (!vp || !bL || !bR) return;
     const maxS = Math.max(1, vp.scrollWidth - vp.clientWidth);
-    const in26 = vp.scrollLeft >= maxS * 0.45;
-    b25.classList.toggle("active", !in26);
-    b26.classList.toggle("active", in26);
+    const atRight = vp.scrollLeft >= maxS * 0.45;
+    bL.classList.toggle("active", !atRight);
+    bR.classList.toggle("active", atRight);
   }
 
   function renderSquadRatingChart() {
     const wrap = $("#squadRatingChartWrap");
     const prevVp = wrap ? wrap.querySelector(".squad-scroll-viewport") : null;
     const prevScroll = prevVp ? prevVp.scrollLeft : null;
+    const wasAtRight = prevVp ? (prevVp.scrollWidth - prevVp.clientWidth - prevVp.scrollLeft) < 24 : true;
 
     const squads = DATA.squads || [];
     const rated = squads.filter((s) => s.rating !== null);
     const months = Array.from(new Set(squads.map((s) => s.month))).sort();
+    const firstYear = (months[0] || "2025").slice(0, 4);
+    const latestYear = (months[months.length - 1] || "2026").slice(0, 4);
+    const bLInit = $("#squadChart2025Btn");
+    const bRInit = $("#squadChart2026Btn");
+    if (bLInit) bLInit.textContent = `← 滑看 ${firstYear}年`;
+    if (bRInit) bRInit.textContent = `最新 (${latestYear}年) →`;
+
     const H = 245, padT = 36, padB = 38;
     const isMobile = window.innerWidth <= 720;
     const padL = isMobile ? 28 : 44, padR = isMobile ? 30 : 48;
     const colGap = isMobile ? 64 : 150;
     const W = padL + padR + Math.max(1, months.length - 1) * colGap;
     const plotH = H - padT - padB;
-    const minVal = 3160, maxVal = 3300;
+    const maxRating = rated.reduce((m, s) => Math.max(m, s.rating), 3282);
+    const minVal = 3160;
+    const maxVal = Math.max(3300, Math.ceil((maxRating + 20) / 20) * 20);
     const xOf = (i) => padL + i * colGap;
     const yOf = (v) => padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
 
     let yAxisSvg = "";
     let gridSvg = "";
-    [3160, 3200, 3240, 3280].forEach((t) => {
+    const step = maxVal - minVal > 160 ? 50 : 40;
+    for (let t = minVal; t <= maxVal - 10; t += step) {
       const y = yOf(t);
       yAxisSvg += `<text x="42" y="${y + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.58">${t}</text>`;
       gridSvg += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"/>`;
-    });
+    }
 
-    // Subtle year divider between 2025 and 2026
-    const idx26 = months.findIndex((m) => m.startsWith("2026"));
-    if (idx26 > 0) {
-      const divX = (xOf(idx26 - 1) + xOf(idx26)) / 2;
-      gridSvg += `<line x1="${divX}" y1="14" x2="${divX}" y2="${H - 28}" stroke="rgba(16,185,129,0.4)" stroke-dasharray="4 4" stroke-width="1.3"/>`;
-      gridSvg += `<text x="${divX - 10}" y="20" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" fill-opacity="0.52">← 2025 年</text>`;
-      gridSvg += `<text x="${divX + 10}" y="20" text-anchor="start" font-size="11" font-weight="800" fill="#10b981">2026 年 →</text>`;
+    // Automatic year dividers at every year transition (2025->2026, 2026->2027, ...)
+    for (let i = 1; i < months.length; i++) {
+      const py = months[i - 1].slice(0, 4);
+      const cy = months[i].slice(0, 4);
+      if (py !== cy) {
+        const divX = (xOf(i - 1) + xOf(i)) / 2;
+        gridSvg += `<line x1="${divX}" y1="14" x2="${divX}" y2="${H - 28}" stroke="rgba(16,185,129,0.4)" stroke-dasharray="4 4" stroke-width="1.3"/>`;
+        gridSvg += `<text x="${divX - 10}" y="20" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" fill-opacity="0.52">← ${py} 年</text>`;
+        gridSvg += `<text x="${divX + 10}" y="20" text-anchor="start" font-size="11" font-weight="800" fill="#10b981">${cy} 年 →</text>`;
+      }
     }
 
     months.forEach((m, i) => {
@@ -1477,8 +1491,8 @@
 
     const b25 = $("#squadChart2025Btn");
     const b26 = $("#squadChart2026Btn");
-    if (b25) b25.onclick = () => scrollSquadChartToYear(2025, true);
-    if (b26) b26.onclick = () => scrollSquadChartToYear(2026, true);
+    if (b25) b25.onclick = () => scrollSquadChartToEdge("left", true);
+    if (b26) b26.onclick = () => scrollSquadChartToEdge("right", true);
 
     $$("#squadRatingChartWrap .line-hit-path").forEach((p) => {
       p.onclick = (e) => {
@@ -1507,7 +1521,7 @@
       };
     });
 
-    if (prevScroll !== null && state.squadChartInited) {
+    if (prevScroll !== null && state.squadChartInited && !wasAtRight) {
       vp.scrollLeft = prevScroll;
       syncSquadChartNav(vp);
     } else if (vp.scrollWidth > vp.clientWidth) {
