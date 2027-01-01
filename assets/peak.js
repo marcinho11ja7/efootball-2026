@@ -427,6 +427,22 @@
   };
 
   window.PEAK_MODULE = {
+    getState() {
+      return { chartMode: pState.chartMode, account: pState.account, sort: pState.sort };
+    },
+    restoreState(st) {
+      if (!st) return;
+      pState.chartMode = st.chartMode || "points";
+      pState.account = st.account || "all";
+      pState.sort = st.sort || "desc";
+      pState.hoverIdx = null;
+      document.querySelectorAll("#peakChartMode .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.mode === pState.chartMode));
+      document.querySelectorAll("#peakAccountFilter .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.acc === pState.account));
+      const sortEl = $("#peakSortSelect");
+      if (sortEl) sortEl.value = pState.sort;
+      renderChart();
+      renderCards();
+    },
     init() {
       renderOverview();
       renderChart();

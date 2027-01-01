@@ -55,8 +55,10 @@
     _scrollT: null,
     capture(anchorId = null) {
       const jSt = window.JERSEY_MODULE && window.JERSEY_MODULE.getState ? window.JERSEY_MODULE.getState() : null;
+      const pSt = window.PEAK_MODULE && window.PEAK_MODULE.getState ? window.PEAK_MODULE.getState() : null;
       return {
         efNav: true,
+        ts: Date.now(),
         page: state.activePage,
         scrollY: Math.round(window.scrollY),
         query: state.query,
@@ -72,13 +74,21 @@
         squadSort: state.squadSort,
         jerseyTeamId: jSt ? jSt.teamId : "dahao-main",
         jerseySelectedKey: jSt ? jSt.selectedKey : null,
+        peakState: pSt,
         anchorId
       };
     },
+    _persistSession(snap) {
+      try { sessionStorage.setItem("ef26_nav_snap", JSON.stringify(snap)); } catch (_) {}
+    },
     saveCurrent() {
-      if (this.isRestoring || !history.replaceState) return;
+      if (this.isRestoring) return;
       const prevAnchor = history.state && history.state.efNav ? history.state.anchorId : null;
-      history.replaceState(this.capture(prevAnchor), "", location.hash || ("#tab-" + state.activePage));
+      const snap = this.capture(prevAnchor);
+      if (history.replaceState) {
+        history.replaceState(snap, "", location.hash || ("#tab-" + state.activePage));
+      }
+      this._persistSession(snap);
     },
     beforeJump() {
       this.saveCurrent();
@@ -93,14 +103,19 @@
         if (el) snap.scrollY = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 84));
       }
       history.pushState(snap, "", hash || ("#tab-" + state.activePage));
+      this._persistSession(snap);
       clearTimeout(this._settleT);
       this._settleT = setTimeout(() => {
-        if (!this.isRestoring && history.replaceState) {
-          history.replaceState(this.capture(anchorId), "", location.hash || ("#tab-" + state.activePage));
+        if (!this.isRestoring) {
+          const settled = this.capture(anchorId);
+          if (history.replaceState) {
+            history.replaceState(settled, "", location.hash || ("#tab-" + state.activePage));
+          }
+          this._persistSession(settled);
         }
       }, 650);
     },
-    restore(snap) {
+    restore(snap, opts = {}) {
       if (!snap || !snap.efNav) return;
       clearTimeout(this._settleT);
       clearTimeout(this._scrollT);
@@ -134,6 +149,9 @@
       if (window.JERSEY_MODULE && window.JERSEY_MODULE.restoreState && snap.jerseyTeamId) {
         window.JERSEY_MODULE.restoreState(snap.jerseyTeamId, snap.jerseySelectedKey || null);
       }
+      if (window.PEAK_MODULE && window.PEAK_MODULE.restoreState && snap.peakState) {
+        window.PEAK_MODULE.restoreState(snap.peakState);
+      }
 
       const applyScroll = () => {
         if (typeof snap.scrollY === "number" && (snap.scrollY > 0 || !snap.anchorId)) {
@@ -148,8 +166,26 @@
         setTimeout(() => {
           applyScroll();
           this.isRestoring = false;
-        }, 90);
+        }, 110);
       });
+
+      if (opts.onReload && typeof snap.scrollY === "number" && snap.scrollY > 0) {
+        let userMoved = false;
+        const cancel = () => { userMoved = true; };
+        window.addEventListener("wheel", cancel, { passive: true, once: true });
+        window.addEventListener("touchstart", cancel, { passive: true, once: true });
+        window.addEventListener("keydown", cancel, { passive: true, once: true });
+        const reapply = () => {
+          if (userMoved) return;
+          this.isRestoring = true;
+          applyScroll();
+          setTimeout(() => { this.isRestoring = false; }, 60);
+        };
+        setTimeout(reapply, 320);
+        if (document.readyState !== "complete") {
+          window.addEventListener("load", reapply, { once: true });
+        }
+      }
     }
   };
   window.EF_HISTORY = EF_HISTORY;
@@ -2151,8 +2187,10 @@
       toggleBackBtn();
       if (EF_HISTORY.isRestoring) return;
       clearTimeout(EF_HISTORY._scrollT);
-      EF_HISTORY._scrollT = setTimeout(() => EF_HISTORY.saveCurrent(), 160);
+      EF_HISTORY._scrollT = setTimeout(() => EF_HISTORY.saveCurrent(), 120);
     }, { passive: true });
+    window.addEventListener("pagehide", () => EF_HISTORY.saveCurrent());
+    window.addEventListener("beforeunload", () => EF_HISTORY.saveCurrent());
     window.addEventListener("popstate", (e) => {
       if (e.state && e.state.efNav) {
         EF_HISTORY.restore(e.state);
@@ -2201,11 +2239,40 @@
   if (window.PEAK_MODULE) window.PEAK_MODULE.init();
   initEvents();
 
-  const initHash = (location.hash || "").replace("#tab-", "");
-  if (["draws", "coins", "squads", "jerseys", "peak"].includes(initHash)) {
-    switchPage(initHash, false, { skipHistory: true });
+  const navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  const navType = navEntry ? navEntry.type : (performance.navigation && performance.navigation.type === 1 ? "reload" : "navigate");
+  const isReload = navType === "reload" || navType === "back_forward";
+  const histSnap = history.state && history.state.efNav ? history.state : null;
+  let sessSnap = null;
+  try {
+    const raw = sessionStorage.getItem("ef26_nav_snap");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.efNav) sessSnap = parsed;
+    }
+  } catch (_) {}
+
+  let restoreSnap = null;
+  if (isReload) {
+    if (histSnap && sessSnap) {
+      restoreSnap = (sessSnap.ts || 0) >= (histSnap.ts || 0) ? sessSnap : histSnap;
+    } else {
+      restoreSnap = sessSnap || histSnap;
+    }
+  } else if (histSnap) {
+    restoreSnap = histSnap;
   }
-  if (history.replaceState) {
-    history.replaceState(EF_HISTORY.capture(null), "", "#tab-" + state.activePage);
+
+  if (restoreSnap) {
+    EF_HISTORY.restore(restoreSnap, { onReload: true });
+    if (history.replaceState) {
+      history.replaceState(restoreSnap, "", "#tab-" + (restoreSnap.page || state.activePage));
+    }
+  } else {
+    const initHash = (location.hash || "").replace("#tab-", "");
+    if (["draws", "coins", "squads", "jerseys", "peak"].includes(initHash)) {
+      switchPage(initHash, false, { skipHistory: true });
+    }
+    EF_HISTORY.saveCurrent();
   }
 })();
