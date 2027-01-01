@@ -48,8 +48,117 @@
     showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
   }
 
-  window.switchPage = function (page, scrollTop = true) {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  const EF_HISTORY = {
+    isRestoring: false,
+    _scrollT: null,
+    capture(anchorId = null) {
+      const jSt = window.JERSEY_MODULE && window.JERSEY_MODULE.getState ? window.JERSEY_MODULE.getState() : null;
+      return {
+        efNav: true,
+        page: state.activePage,
+        scrollY: Math.round(window.scrollY),
+        query: state.query,
+        account: state.account,
+        category: state.category,
+        outcome: state.outcome,
+        stepFilter: state.stepFilter,
+        month: state.month,
+        sort: state.sort,
+        view: state.view,
+        chartMode: state.chartMode,
+        squadAccount: state.squadAccount,
+        squadSort: state.squadSort,
+        jerseyTeamId: jSt ? jSt.teamId : "dahao-main",
+        jerseySelectedKey: jSt ? jSt.selectedKey : null,
+        anchorId
+      };
+    },
+    saveCurrent() {
+      if (this.isRestoring || !history.replaceState) return;
+      const prevAnchor = history.state && history.state.efNav ? history.state.anchorId : null;
+      history.replaceState(this.capture(prevAnchor), "", location.hash || ("#tab-" + state.activePage));
+    },
+    beforeJump() {
+      this.saveCurrent();
+    },
+    commitJump(hash, anchorId = null, targetY = null) {
+      if (this.isRestoring || !history.pushState) return;
+      const snap = this.capture(anchorId);
+      if (typeof targetY === "number") {
+        snap.scrollY = targetY;
+      } else if (anchorId) {
+        const el = document.getElementById(anchorId);
+        if (el) snap.scrollY = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 84));
+      }
+      history.pushState(snap, "", hash || ("#tab-" + state.activePage));
+      clearTimeout(this._settleT);
+      this._settleT = setTimeout(() => {
+        if (!this.isRestoring && history.replaceState) {
+          history.replaceState(this.capture(anchorId), "", location.hash || ("#tab-" + state.activePage));
+        }
+      }, 650);
+    },
+    restore(snap) {
+      if (!snap || !snap.efNav) return;
+      clearTimeout(this._settleT);
+      clearTimeout(this._scrollT);
+      this.isRestoring = true;
+      if (!$("#lightbox").classList.contains("hidden")) closeLightbox();
+      state.query = snap.query || "";
+      state.account = snap.account || "all";
+      state.category = snap.category || "all";
+      state.outcome = snap.outcome || "all";
+      state.stepFilter = snap.stepFilter || null;
+      state.expandedDrawIds.clear();
+      state.month = snap.month || "all";
+      state.sort = snap.sort || "date-desc";
+      state.view = snap.view || "cards";
+      state.chartMode = snap.chartMode || "balance";
+      state.squadAccount = snap.squadAccount || "all";
+      state.squadSort = snap.squadSort || "date-desc";
+
+      $("#globalSearch").value = state.query;
+      $("#clearSearchBtn").classList.toggle("hidden", !state.query);
+      $("#sortSelect").value = state.sort;
+      $$("#viewModeGroup .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.view === state.view));
+      $$("#coinChartMode .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.chartMode));
+      $$("#squadAccountFilter .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.acc === state.squadAccount));
+      $("#squadSortSelect").value = state.squadSort;
+
+      switchPage(snap.page || "draws", false, { skipHistory: true });
+      renderAllFiltersAndDraws();
+      renderCoinChart();
+      renderSquads();
+      if (window.JERSEY_MODULE && window.JERSEY_MODULE.restoreState && snap.jerseyTeamId) {
+        window.JERSEY_MODULE.restoreState(snap.jerseyTeamId, snap.jerseySelectedKey || null);
+      }
+
+      const applyScroll = () => {
+        if (typeof snap.scrollY === "number" && (snap.scrollY > 0 || !snap.anchorId)) {
+          window.scrollTo({ top: snap.scrollY, behavior: "auto" });
+        } else if (snap.anchorId) {
+          const el = document.getElementById(snap.anchorId);
+          if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      };
+      requestAnimationFrame(() => {
+        applyScroll();
+        setTimeout(() => {
+          applyScroll();
+          this.isRestoring = false;
+        }, 90);
+      });
+    }
+  };
+  window.EF_HISTORY = EF_HISTORY;
+
+  window.switchPage = function (page, scrollTop = true, opts = {}) {
     if (!["draws", "coins", "squads", "jerseys", "peak"].includes(page)) page = "draws";
+    const changed = page !== state.activePage;
+    const shouldPush = !opts.skipHistory && !EF_HISTORY.isRestoring && (changed || (scrollTop && window.scrollY > 40));
+    if (shouldPush) EF_HISTORY.beforeJump();
     state.activePage = page;
     ["draws", "coins", "squads", "jerseys", "peak"].forEach((p) => {
       $("#page-" + p).classList.toggle("hidden", p !== page);
@@ -61,14 +170,14 @@
     $("#sidePeak").classList.toggle("hidden", page !== "peak");
     $$("#primaryTabs .ptab").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
     $$("#mobileTabbar .tab-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-    if (page === "jerseys" && window.JERSEY_MODULE) {
+    if (page === "jerseys" && window.JERSEY_MODULE && !EF_HISTORY.isRestoring) {
       window.JERSEY_MODULE.onTabEnter();
     }
     if (page === "squads" && !state.squadChartInited) {
       requestAnimationFrame(() => scrollSquadChartToEdge("right", false));
     }
-    if (history.replaceState) history.replaceState(null, "", "#tab-" + page);
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (shouldPush) EF_HISTORY.commitJump("#tab-" + page, null, scrollTop ? 0 : null);
   };
 
   window.scrollToSection = function (id) {
@@ -361,7 +470,8 @@
   };
 
   window.jumpToRecordWithStep = function (id, sf) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.stepFilter = sf;
     state.view = "cards";
@@ -375,6 +485,7 @@
         void el.offsetWidth;
         el.classList.add("flash-hit");
       }
+      EF_HISTORY.commitJump("#tab-draws", "rec-" + id);
     }, 40);
   };
 
@@ -632,12 +743,13 @@
   }
 
   window.jumpToMonthAccount = function (month, acc) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.month = month;
     state.account = acc;
     renderAllFiltersAndDraws();
-    setTimeout(() => scrollToSection("draws"), 30);
+    setTimeout(() => { scrollToSection("draws"); EF_HISTORY.commitJump("#tab-draws", "draws"); }, 30);
     showToast(`已切换至抽球记录 · ${acc === "dahao" ? "大号" : "小号"} ${month}`);
   };
 
@@ -892,12 +1004,14 @@
   }
 
   function applyPreset(patch, msg) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     Object.assign(state, patch);
     $("#sortSelect").value = state.sort;
     renderAllFiltersAndDraws();
     scrollToSection("draws");
+    EF_HISTORY.commitJump("#tab-draws", "draws");
     showToast(msg);
   }
 
@@ -1236,7 +1350,7 @@
     const letters = Array.from(groups.keys());
 
     $("#playerAlphaBar").innerHTML = letters.map((lt) =>
-      `<button class="alpha-btn" onclick="scrollToSection('pl-grp-${lt}')">${lt}<span>${groups.get(lt).length}</span></button>`
+      `<button class="alpha-btn" onclick="jumpToSection('pl-grp-${lt}')">${lt}<span>${groups.get(lt).length}</span></button>`
     ).join("");
 
     $("#playerIndexGrid").innerHTML = letters.map((lt) => {
@@ -1283,12 +1397,19 @@
     if (rerender) renderAllFiltersAndDraws();
   };
 
+  window.jumpToSection = function (id) {
+    EF_HISTORY.beforeJump();
+    scrollToSection(id);
+    EF_HISTORY.commitJump("#tab-" + state.activePage, id);
+  };
+
   window.jumpToMonth = function (month) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.month = month;
     renderAllFiltersAndDraws();
-    setTimeout(() => scrollToSection("draws"), 30);
+    setTimeout(() => { scrollToSection("draws"); EF_HISTORY.commitJump("#tab-draws", "draws"); }, 30);
     showToast(`已切换至抽球记录 · ${month}`);
   };
 
@@ -1297,29 +1418,32 @@
   };
 
   window.jumpToPool = function (kw) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.query = kw;
     $("#globalSearch").value = kw;
     $("#clearSearchBtn").classList.remove("hidden");
     renderAllFiltersAndDraws();
-    setTimeout(() => scrollToSection("draws"), 30);
+    setTimeout(() => { scrollToSection("draws"); EF_HISTORY.commitJump("#tab-draws", "draws"); }, 30);
   };
 
   window.searchPlayer = function (name) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.query = name;
     $("#globalSearch").value = name;
     $("#clearSearchBtn").classList.remove("hidden");
     $("#searchSuggest").classList.add("hidden");
     renderAllFiltersAndDraws();
-    setTimeout(() => scrollToSection("draws"), 30);
+    setTimeout(() => { scrollToSection("draws"); EF_HISTORY.commitJump("#tab-draws", "draws"); }, 30);
     showToast(`已定位球星：${name}`);
   };
 
   window.jumpToRecord = function (id) {
-    switchPage("draws", false);
+    EF_HISTORY.beforeJump();
+    switchPage("draws", false, { skipHistory: true });
     resetFilters(false);
     state.view = "cards";
     $$("#viewModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "cards"));
@@ -1333,6 +1457,7 @@
         void el.offsetWidth;
         el.classList.add("flash-hit");
       }
+      EF_HISTORY.commitJump("#tab-draws", "rec-" + id);
     }, 60);
   };
 
@@ -1598,7 +1723,8 @@
   }
 
   window.jumpToSquad = function (id) {
-    switchPage("squads", false);
+    EF_HISTORY.beforeJump();
+    switchPage("squads", false, { skipHistory: true });
     state.squadAccount = "all";
     $$("#squadAccountFilter .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.acc === "all"));
     renderSquads();
@@ -1610,6 +1736,7 @@
         void el.offsetWidth;
         el.classList.add("flash-hit");
       }
+      EF_HISTORY.commitJump("#tab-squads", "squad-" + id);
     }, 50);
   };
 
@@ -1989,8 +2116,10 @@
       a.addEventListener("click", (e) => {
         e.preventDefault();
         const sec = a.dataset.sec;
+        EF_HISTORY.beforeJump();
         $$(".side-link").forEach((x) => x.classList.toggle("active", x === a));
         scrollToSection(sec);
+        EF_HISTORY.commitJump("#tab-" + state.activePage, sec);
       });
     });
 
@@ -2018,9 +2147,28 @@
     const toggleBackBtn = () => {
       backBtn.classList.toggle("hidden", window.scrollY < 220);
     };
-    window.addEventListener("scroll", toggleBackBtn, { passive: true });
+    window.addEventListener("scroll", () => {
+      toggleBackBtn();
+      if (EF_HISTORY.isRestoring) return;
+      clearTimeout(EF_HISTORY._scrollT);
+      EF_HISTORY._scrollT = setTimeout(() => EF_HISTORY.saveCurrent(), 160);
+    }, { passive: true });
+    window.addEventListener("popstate", (e) => {
+      if (e.state && e.state.efNav) {
+        EF_HISTORY.restore(e.state);
+      } else {
+        const h = (location.hash || "").replace("#tab-", "");
+        if (["draws", "coins", "squads", "jerseys", "peak"].includes(h)) {
+          switchPage(h, false, { skipHistory: true });
+        }
+      }
+    });
     toggleBackBtn();
-    backBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    backBtn.onclick = () => {
+      EF_HISTORY.beforeJump();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      EF_HISTORY.commitJump("#tab-" + state.activePage, null, 0);
+    };
 
     const secIds = ["overview", "tenPullDist", "draws", "players", "coins", "coinLedgerBox", "boxes", "squadTrend", "squadTimeline", "jerseyStageSec", "jerseyTableSec", "peakOverview", "peakCharts", "peakTableSec", "peakCardsSec"];
     const obs = new IntersectionObserver((entries) => {
@@ -2055,6 +2203,9 @@
 
   const initHash = (location.hash || "").replace("#tab-", "");
   if (["draws", "coins", "squads", "jerseys", "peak"].includes(initHash)) {
-    switchPage(initHash, false);
+    switchPage(initHash, false, { skipHistory: true });
+  }
+  if (history.replaceState) {
+    history.replaceState(EF_HISTORY.capture(null), "", "#tab-" + state.activePage);
   }
 })();

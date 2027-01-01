@@ -405,10 +405,12 @@
   }
 
   window.jumpToPeakSeason = function (seasonId) {
-    if (window.switchPage) window.switchPage("peak", false);
+    if (window.EF_HISTORY) window.EF_HISTORY.beforeJump();
+    if (window.switchPage) window.switchPage("peak", false, { skipHistory: true });
     setTimeout(() => {
       const el = document.getElementById("peak-season-" + seasonId);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.EF_HISTORY) window.EF_HISTORY.commitJump("#tab-peak", "peak-season-" + seasonId);
     }, 40);
   };
 

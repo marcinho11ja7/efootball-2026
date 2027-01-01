@@ -382,15 +382,20 @@
   }
 
   window.selectJerseySquad = function (id, animate = true) {
+    const changed = id !== jState.teamId;
+    if (changed && window.EF_HISTORY) window.EF_HISTORY.beforeJump();
     jState.teamId = id;
     jState.selectedKey = null;
     renderTeamSelectors();
     renderBroadcastStage(animate);
     renderSpotlight();
     renderDetailTable();
+    if (changed && window.EF_HISTORY) window.EF_HISTORY.commitJump("#tab-jerseys", "jerseyStageSec");
   };
 
   window.selectJerseyPlayer = function (pKey, scrollUp = false) {
+    const willJump = scrollUp && jState.selectedKey !== pKey;
+    if (willJump && window.EF_HISTORY) window.EF_HISTORY.beforeJump();
     jState.selectedKey = jState.selectedKey === pKey ? null : pKey;
     const s = getActiveSquad();
     document.querySelectorAll(".pl-node, .pl-sub-row").forEach((el) => {
@@ -410,11 +415,13 @@
     renderDetailTable();
     if (scrollUp && jState.selectedKey && window.scrollToSection) {
       window.scrollToSection("jerseyStageSec");
+      if (willJump && window.EF_HISTORY) window.EF_HISTORY.commitJump("#tab-jerseys", "jerseyStageSec");
     }
   };
 
   window.jumpToJerseyPlayer = function (teamId, roleCode, no) {
-    if (window.switchPage) window.switchPage("jerseys", false);
+    if (window.EF_HISTORY) window.EF_HISTORY.beforeJump();
+    if (window.switchPage) window.switchPage("jerseys", false, { skipHistory: true });
     jState.teamId = teamId;
     jState.selectedKey = `${teamId}::${roleCode}::${no}`;
     renderTeamSelectors();
@@ -423,10 +430,22 @@
     renderDetailTable();
     setTimeout(() => {
       if (window.scrollToSection) window.scrollToSection("jerseyStageSec");
+      if (window.EF_HISTORY) window.EF_HISTORY.commitJump("#tab-jerseys", "jerseyStageSec");
     }, 30);
   };
 
   window.JERSEY_MODULE = {
+    getState() {
+      return { teamId: jState.teamId, selectedKey: jState.selectedKey };
+    },
+    restoreState(teamId, selectedKey) {
+      jState.teamId = teamId || "dahao-main";
+      jState.selectedKey = selectedKey || null;
+      renderTeamSelectors();
+      renderBroadcastStage(false);
+      renderSpotlight();
+      renderDetailTable();
+    },
     init() {
       renderTeamSelectors();
       renderBroadcastStage(false);
