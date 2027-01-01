@@ -21,6 +21,7 @@
     selectedSpendBar: null,
     coinFocusAcc: null,
     squadFocusAcc: null,
+    squadChartInited: false,
     lbImages: [],
     lbIndex: 0
   };
@@ -62,6 +63,9 @@
     $$("#mobileTabbar .tab-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
     if (page === "jerseys" && window.JERSEY_MODULE) {
       window.JERSEY_MODULE.onTabEnter();
+    }
+    if (page === "squads" && !state.squadChartInited) {
+      requestAnimationFrame(() => scrollSquadChartToYear(2026, false));
     }
     if (history.replaceState) history.replaceState(null, "", "#tab-" + page);
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1332,28 +1336,65 @@
     }, 60);
   };
 
+  function scrollSquadChartToYear(year, smooth = true) {
+    const vp = $("#squadRatingChartWrap .squad-scroll-viewport");
+    if (!vp || vp.scrollWidth <= vp.clientWidth) return;
+    const target = year === 2025 ? 0 : vp.scrollWidth - vp.clientWidth;
+    if (smooth) vp.scrollTo({ left: target, behavior: "smooth" });
+    else vp.scrollLeft = target;
+    state.squadChartInited = true;
+    syncSquadChartNav(vp);
+  }
+
+  function syncSquadChartNav(vp) {
+    const b25 = $("#squadChart2025Btn");
+    const b26 = $("#squadChart2026Btn");
+    if (!vp || !b25 || !b26) return;
+    const maxS = Math.max(1, vp.scrollWidth - vp.clientWidth);
+    const in26 = vp.scrollLeft >= maxS * 0.45;
+    b25.classList.toggle("active", !in26);
+    b26.classList.toggle("active", in26);
+  }
+
   function renderSquadRatingChart() {
+    const wrap = $("#squadRatingChartWrap");
+    const prevVp = wrap ? wrap.querySelector(".squad-scroll-viewport") : null;
+    const prevScroll = prevVp ? prevVp.scrollLeft : null;
+
     const squads = DATA.squads || [];
     const rated = squads.filter((s) => s.rating !== null);
     const months = Array.from(new Set(squads.map((s) => s.month))).sort();
-    const W = 820, H = 235, padL = 56, padR = 32, padT = 30, padB = 40;
-    const plotW = W - padL - padR;
+    const H = 245, padT = 36, padB = 38;
+    const isMobile = window.innerWidth <= 720;
+    const padL = isMobile ? 28 : 44, padR = isMobile ? 30 : 48;
+    const colGap = isMobile ? 64 : 150;
+    const W = padL + padR + Math.max(1, months.length - 1) * colGap;
     const plotH = H - padT - padB;
     const minVal = 3160, maxVal = 3300;
-    const xOf = (i) => padL + (months.length > 1 ? (i * plotW) / (months.length - 1) : plotW / 2);
+    const xOf = (i) => padL + i * colGap;
     const yOf = (v) => padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
 
+    let yAxisSvg = "";
     let gridSvg = "";
     [3160, 3200, 3240, 3280].forEach((t) => {
       const y = yOf(t);
-      gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"/>`;
-      gridSvg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.55">${t}</text>`;
+      yAxisSvg += `<text x="42" y="${y + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.58">${t}</text>`;
+      gridSvg += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"/>`;
     });
+
+    // Subtle year divider between 2025 and 2026
+    const idx26 = months.findIndex((m) => m.startsWith("2026"));
+    if (idx26 > 0) {
+      const divX = (xOf(idx26 - 1) + xOf(idx26)) / 2;
+      gridSvg += `<line x1="${divX}" y1="14" x2="${divX}" y2="${H - 28}" stroke="rgba(16,185,129,0.4)" stroke-dasharray="4 4" stroke-width="1.3"/>`;
+      gridSvg += `<text x="${divX - 10}" y="20" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" fill-opacity="0.52">← 2025 年</text>`;
+      gridSvg += `<text x="${divX + 10}" y="20" text-anchor="start" font-size="11" font-weight="800" fill="#10b981">2026 年 →</text>`;
+    }
 
     months.forEach((m, i) => {
       const hasRated = rated.some((x) => x.month === m);
       const anySquad = squads.find((x) => x.month === m);
-      gridSvg += `<text x="${xOf(i)}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${hasRated ? "600" : "500"}" fill="currentColor" fill-opacity="${hasRated ? "0.78" : "0.45"}" ${anySquad ? `style="cursor:pointer" data-month-squad="${anySquad.id}"` : ""}>${m.slice(2).replace("-", ".")}</text>`;
+      gridSvg += `<text x="${xOf(i)}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="${hasRated ? "700" : "500"}" fill="currentColor" fill-opacity="${hasRated ? "0.86" : "0.45"}" ${anySquad ? `style="cursor:pointer" data-month-squad="${anySquad.id}"` : ""}>${m.slice(2).replace("-", ".")}</text>`;
     });
 
     const focus = state.squadFocusAcc;
@@ -1376,7 +1417,7 @@
           else dashed += seg;
         }
         if (dashed) {
-          lineSvg += `<path d="${dashed}" fill="none" stroke="${color}" stroke-width="2.2" stroke-dasharray="6 5" stroke-opacity="0.72"/>`;
+          lineSvg += `<path d="${dashed}" fill="none" stroke="${color}" stroke-width="2.4" stroke-dasharray="6 5" stroke-opacity="0.72"/>`;
         }
         if (solid) {
           lineSvg += `<path d="${solid}" fill="none" stroke="${color}" stroke-width="${focus ? 3.4 : 2.8}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1384,34 +1425,96 @@
         lineHitSvg += `<path class="line-hit-path" data-acc="${acc}" d="${solid} ${dashed}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round" style="cursor:pointer"><title>点击仅显示${acc === "dahao" ? "大号" : "小号"}折线</title></path>`;
       }
       pts.forEach((pt) => {
-        const dy = focus ? -11 : (acc === "dahao" ? -11 : 19);
-        lineSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="5" fill="${color}" stroke="#0a0f1d" stroke-width="1.8"/>`;
-        lineSvg += `<text x="${pt.x}" y="${pt.y + dy}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${color}">${pt.s.rating}</text>`;
-        hitSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="14" fill="transparent" style="cursor:pointer" data-squad="${pt.s.id}"><title>${acc === "dahao" ? "大号" : "小号"} ${pt.s.displayDate} · 整体实力 ${pt.s.rating}（点击跳转）</title></circle>`;
+        const dy = focus ? -12 : (acc === "dahao" ? -12 : 20);
+        lineSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="5.4" fill="${color}" stroke="#0a0f1d" stroke-width="1.8"/>`;
+        lineSvg += `<text x="${pt.x}" y="${pt.y + dy}" text-anchor="middle" font-size="12" font-weight="800" fill="${color}" stroke="var(--bg-card)" stroke-width="3" paint-order="stroke">${pt.s.rating}</text>`;
+        hitSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent" style="cursor:pointer" data-squad="${pt.s.id}"><title>${acc === "dahao" ? "大号" : "小号"} ${pt.s.displayDate} · 整体实力 ${pt.s.rating}（点击跳转）</title></circle>`;
       });
     });
 
-    const focusPill = focus
-      ? `<g style="pointer-events:none"><rect x="${W - padR - 178}" y="4" width="178" height="20" rx="10" fill="#0f172a" stroke="${focus === "dahao" ? "#f59e0b" : "#38bdf8"}" stroke-width="1.2"/><text x="${W - padR - 89}" y="17.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="${focus === "dahao" ? "#fbbf24" : "#38bdf8"}">仅显示${focus === "dahao" ? "大号" : "小号"} · 点空白恢复</text></g>`
+    const focusPillHtml = focus
+      ? `<div class="squad-focus-pill ${focus}">仅显示${focus === "dahao" ? "大号" : "小号"} · 点空白恢复</div>`
       : "";
 
-    $("#squadRatingChartWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-label="整体实力演进折线图"><rect class="chart-blank-reset" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${gridSvg}<g style="pointer-events:none">${lineSvg}</g>${lineHitSvg}${hitSvg}${focusPill}</svg>`;
+    wrap.innerHTML = `
+      <div class="squad-scroll-shell">
+        <svg class="squad-yaxis" viewBox="0 0 48 ${H}" aria-hidden="true">${yAxisSvg}</svg>
+        <div class="squad-scroll-viewport">
+          <svg class="squad-scroll-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px" aria-label="整体实力演进折线图">
+            <rect class="chart-blank-reset" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+            ${gridSvg}
+            <g style="pointer-events:none">${lineSvg}</g>
+            ${lineHitSvg}
+            ${hitSvg}
+          </svg>
+        </div>
+        ${focusPillHtml}
+      </div>`;
+
+    const vp = wrap.querySelector(".squad-scroll-viewport");
+    let dragged = false, downX = 0, startL = 0, isDown = false;
+    vp.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      isDown = true; dragged = false;
+      downX = e.clientX; startL = vp.scrollLeft;
+      vp.classList.add("is-dragging");
+    });
+    const onMove = (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - downX;
+      if (Math.abs(dx) > 5) dragged = true;
+      if (dragged) vp.scrollLeft = startL - dx;
+    };
+    const onUp = () => {
+      if (!isDown) return;
+      isDown = false;
+      vp.classList.remove("is-dragging");
+    };
+    vp.addEventListener("mousemove", onMove);
+    vp.addEventListener("mouseup", onUp);
+    vp.addEventListener("mouseleave", onUp);
+    vp.addEventListener("scroll", () => syncSquadChartNav(vp), { passive: true });
+
+    const b25 = $("#squadChart2025Btn");
+    const b26 = $("#squadChart2026Btn");
+    if (b25) b25.onclick = () => scrollSquadChartToYear(2025, true);
+    if (b26) b26.onclick = () => scrollSquadChartToYear(2026, true);
+
     $$("#squadRatingChartWrap .line-hit-path").forEach((p) => {
       p.onclick = (e) => {
+        if (dragged) { dragged = false; return; }
         e.stopPropagation();
         state.squadFocusAcc = state.squadFocusAcc === p.dataset.acc ? null : p.dataset.acc;
         renderSquadRatingChart();
       };
     });
     $("#squadRatingChartWrap .chart-blank-reset").onclick = () => {
+      if (dragged) { dragged = false; return; }
       if (state.squadFocusAcc) { state.squadFocusAcc = null; renderSquadRatingChart(); }
     };
     $$("#squadRatingChartWrap circle[data-squad]").forEach((c) => {
-      c.onclick = (e) => { e.stopPropagation(); jumpToSquad(c.dataset.squad); };
+      c.onclick = (e) => {
+        if (dragged) { dragged = false; return; }
+        e.stopPropagation();
+        jumpToSquad(c.dataset.squad);
+      };
     });
     $$("#squadRatingChartWrap text[data-month-squad]").forEach((t) => {
-      t.onclick = (e) => { e.stopPropagation(); jumpToSquad(t.dataset.monthSquad); };
+      t.onclick = (e) => {
+        if (dragged) { dragged = false; return; }
+        e.stopPropagation();
+        jumpToSquad(t.dataset.monthSquad);
+      };
     });
+
+    if (prevScroll !== null && state.squadChartInited) {
+      vp.scrollLeft = prevScroll;
+      syncSquadChartNav(vp);
+    } else if (vp.scrollWidth > vp.clientWidth) {
+      vp.scrollLeft = vp.scrollWidth - vp.clientWidth;
+      state.squadChartInited = true;
+      syncSquadChartNav(vp);
+    }
   }
 
   function renderSquads() {
