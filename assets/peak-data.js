@@ -113,8 +113,8 @@ window.EFOOTBALL_DATA.peak = {
       },
       xiaohao: {
         points: 2375, rank: 54, games: 149, wins: 96, draws: 31, losses: 22,
-        winRate: 64.43, avgFor: null, avgAgainst: null, maxStreak: 11,
-        img: "images/peak/26s6_x.webp", caption: "2026 S6 小号 黄金错甲巴西龟 · 2375分 结算第54名（149场 96胜31平22负 · 11连胜）"
+        winRate: 64.43, avgFor: 2.59, avgAgainst: 1.34, maxStreak: 11,
+        img: "images/peak/26s6_x.webp", caption: "2026 S6 小号 黄金错甲巴西龟 · 2375分 结算第54名（149场 96胜31平22负 · 场均2.59进/1.34失 · 11连胜）"
       }
     }
   ]
