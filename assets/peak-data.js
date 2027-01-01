@@ -96,9 +96,9 @@ window.EFOOTBALL_DATA.peak = {
         img: "images/peak/26s5_d.webp", caption: "2026 S5 大号 marcidon · 2402分 结算第28名（大号生涯最佳！）"
       },
       xiaohao: {
-        points: 2407, rank: 23, games: 130, wins: 87, draws: 23, losses: 20,
+        points: 2407, rank: 21, games: 130, wins: 87, draws: 23, losses: 20,
         winRate: 66.92, avgFor: 2.64, avgAgainst: 1.27, maxStreak: 9,
-        img: "images/peak/26s5_x.webp", caption: "2026 S5 小号 黄金错甲巴西龟 · 2407分 第23名（双号生涯最佳！）"
+        img: "images/peak/26s5_x.webp", caption: "2026 S5 小号 黄金错甲巴西龟 · 2407分 结算第21名（双号生涯最佳！）"
       }
     },
     {
@@ -112,9 +112,9 @@ window.EFOOTBALL_DATA.peak = {
         img: "images/peak/26s6_d.webp", caption: "2026 S6 大号 marcidon · 2301分 结算第396名（70.53%胜率 · 场均2.91球）"
       },
       xiaohao: {
-        points: 2375, rank: 53, games: null, wins: null, draws: null, losses: null,
-        winRate: 64.43, avgFor: null, avgAgainst: null, maxStreak: null,
-        img: "images/peak/26s6_x.webp", caption: "2026 S6 小号 黄金错甲巴西龟 · 2375分 第53名（国服百强）"
+        points: 2375, rank: 54, games: 149, wins: 96, draws: 31, losses: 22,
+        winRate: 64.43, avgFor: null, avgAgainst: null, maxStreak: 11,
+        img: "images/peak/26s6_x.webp", caption: "2026 S6 小号 黄金错甲巴西龟 · 2375分 结算第54名（149场 96胜31平22负 · 11连胜）"
       }
     }
   ]

@@ -82,7 +82,7 @@
         badge: `共 ${dTop100 + xTop100} 次国服百强`,
         dBody: `<span class="peak-kpi-val">第 ${dBestRank.dahao.rank} 名<small class="peak-kpi-inline-tag">（${fullSeason(dBestRank)}）</small></span>${buildTopChips(dTopList, "dahao")}`,
         xBody: `<span class="peak-kpi-val">第 ${xBestRank.xiaohao.rank} 名<small class="peak-kpi-inline-tag">（${fullSeason(xBestRank)}）</small></span>${buildTopChips(xTopList, "xiaohao")}`,
-        foot: `2026 S5 双号齐进国服前 30（小号第 23 · 大号第 28）`
+        foot: `2026 S5 双号齐进国服前 30（小号第 ${xBestRank.xiaohao.rank} · 大号第 ${dBestRank.dahao.rank}）`
       },
       {
         title: "⚡ 最高赛季结算积分",
