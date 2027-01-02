@@ -386,6 +386,67 @@ mark {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+.coin-kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.draw-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.draw-hero-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.draw-hero-slot .kpi-card {
+  flex: 1;
+  justify-content: space-between;
+}
+.hof-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.hof-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hof-panel-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+.hof-panel-tip {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.hof-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+  justify-content: space-between;
+}
+.hof-stack .hof-card {
+  flex: 1;
+  justify-content: center;
+  padding: 10px 13px;
+}
+.hof-stack .hof-top {
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .kpi-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -1347,7 +1408,12 @@ mark {
   .layout-shell { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .coin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .draw-overview-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
@@ -1365,7 +1431,7 @@ mark {
   .icon-btn { height: 32px; padding: 0 9px; font-size: 12px; }
   .search-wrap { order: 3; flex: 1 0 100%; max-width: none; }
   .layout-shell { padding: 14px 12px 92px; }
-  .kpi-grid { grid-template-columns: 1fr; }
+  .kpi-grid, .coin-kpi-grid { grid-template-columns: 1fr; }
   .hof-grid { grid-template-columns: 1fr; }
   .box-summary-bar { grid-template-columns: 1fr; }
   .box-grid { grid-template-columns: 1fr; }

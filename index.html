@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="实况2026" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='24'%3EeF26%3C/text%3E%3C/svg%3E" />
   <title>实况足球 2026 年度档案 · 抽球 / 金币 / 阵容 / 号码 / 巅峰赛</title>
-  <link rel="stylesheet" href="assets/styles.css?v=20260101c" />
+  <link rel="stylesheet" href="assets/styles.css?v=20260102f" />
   <link rel="stylesheet" href="assets/jerseys.css?v=20260101c" />
   <link rel="stylesheet" href="assets/peak.css?v=20260102d" />
 </head>
@@ -76,7 +76,8 @@
         <div class="side-block">
           <div class="side-title">金币页内导航</div>
           <nav class="side-nav">
-            <a href="#coins" class="side-link active" data-sec="coins"><span>📈</span> 金币走势与花销</a>
+            <a href="#coinOverview" class="side-link active" data-sec="coinOverview"><span>🪙</span> 年度金币总览</a>
+            <a href="#coins" class="side-link" data-sec="coins"><span>📈</span> 金币走势与花销</a>
             <a href="#coinLedgerBox" class="side-link" data-sec="coinLedgerBox"><span>📒</span> 15个月完整台账</a>
             <a href="#boxes" class="side-link" data-sec="boxes"><span>📦</span> 元旦箱式对比</a>
           </nav>
@@ -138,12 +139,16 @@
             </div>
             <div class="head-badges" id="overviewSummaryBadge"></div>
           </div>
-          <div class="kpi-grid" id="kpiGrid"></div>
-
-          <div class="sub-head">
-            <h3>🔥 2026 欧气名场面（点击直达原记录）</h3>
+          <div class="draw-overview-grid">
+            <div id="kpiGrid" class="draw-hero-slot"></div>
+            <div class="hof-panel">
+              <div class="hof-panel-head">
+                <h3>🔥 2026 欧气名场面</h3>
+                <span class="hof-panel-tip">点击直达原记录</span>
+              </div>
+              <div class="hof-stack" id="hofGrid"></div>
+            </div>
           </div>
-          <div class="hof-grid" id="hofGrid"></div>
         </section>
 
         <section id="tenPullDist" class="section-block">
@@ -229,6 +234,15 @@
       </div>
       <!-- ==================== 板块二：金币记录 ==================== -->
       <div id="page-coins" class="page-view hidden">
+        <section id="coinOverview" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>年度金币总览 · 大小号双端对比</h2>
+            </div>
+          </div>
+          <div class="kpi-grid coin-kpi-grid" id="coinKpiGrid"></div>
+        </section>
+
         <section id="coins" class="section-block">
           <div class="section-head">
             <div>
@@ -481,6 +495,6 @@
   <script src="assets/jerseys.js?v=20260101e"></script>
   <script src="assets/peak-data.js?v=20260102d"></script>
   <script src="assets/peak.js?v=20260102e"></script>
-  <script src="assets/app.js?v=20260102e"></script>
+  <script src="assets/app.js?v=20260102f"></script>
 </body>
 </html>

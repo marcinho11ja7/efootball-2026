@@ -278,7 +278,7 @@
       <span class="badge b-xiaohao">小号 ${xDraws.length} 条记录</span>
     `;
 
-    const kpis = [
+    const coinKpis = [
       {
         label: "2026 年末结余金币",
         dVal: fmtNum(dEnd), xVal: fmtNum(xEnd),
@@ -288,21 +288,21 @@
         label: "15 个月已记金币花销",
         dVal: fmtNum(dSpendKnown), xVal: fmtNum(xSpendKnown),
         foot: "大号另含 2026.3 充值648后归零 + 5月12000点卡礼包"
-      },
-      {
-        highlight: true,
-        label: "🔥 高光券累计出货",
-        badge: `普通 ${normH} + 殿堂 ${hallH}`,
-        dVal: `${dNorm.hits} 个`,
-        dSub: `普通 ${dNorm.tickets} 张（${dNormRate}%）<br/>殿堂之路 ${dHall.tickets} 张出 ${dHall.hits} 个`,
-        xVal: `${xNorm.hits} 个`,
-        xSub: `普通 ${xNorm.tickets} 张（${xNormRate}%）<br/>殿堂之路 ${xHall.tickets} 张出 ${xHall.hits} 个`,
-        foot: `普通池 ${normT} 张出 ${normH} 个（${normRate}%） · 殿堂之路单计 ${hallT} 张出 ${hallH} 个（${hallRate}%）`,
-        onClick: "jumpToHighlightTickets()"
       }
     ];
+    const drawKpi = {
+      highlight: true,
+      label: "🔥 高光券累计出货",
+      badge: `普通 ${normH} + 殿堂 ${hallH}`,
+      dVal: `${dNorm.hits} 个`,
+      dSub: `普通 ${dNorm.tickets} 张（${dNormRate}%）<br/>殿堂之路 ${dHall.tickets} 张出 ${dHall.hits} 个`,
+      xVal: `${xNorm.hits} 个`,
+      xSub: `普通 ${xNorm.tickets} 张（${xNormRate}%）<br/>殿堂之路 ${xHall.tickets} 张出 ${xHall.hits} 个`,
+      foot: `普通池 ${normT} 张出 ${normH} 个（${normRate}%） · 殿堂之路单计 ${hallT} 张出 ${hallH} 个（${hallRate}%）`,
+      onClick: "jumpToHighlightTickets()"
+    };
 
-    $("#kpiGrid").innerHTML = kpis.map((k) => `
+    const renderKpiCard = (k) => `
       <div class="kpi-card ${k.highlight ? "kpi-highlight" : ""}" ${k.onClick ? `onclick="${k.onClick}" title="点击查看全部 35 条高光券记录"` : ""}>
         <div class="kpi-label-row">
           <span class="kpi-label">${k.label}</span>
@@ -322,15 +322,16 @@
         </div>
         <div class="kpi-foot">${k.foot}</div>
       </div>
-    `).join("");
+    `;
 
-    const hofIds = ["D24", "D13", "X28", "X13", "X12"];
+    $("#kpiGrid").innerHTML = renderKpiCard(drawKpi);
+    const coinKpiEl = $("#coinKpiGrid");
+    if (coinKpiEl) coinKpiEl.innerHTML = coinKpis.map(renderKpiCard).join("");
+
+    const hofIds = ["D24", "D13"];
     const hofLabels = {
       D24: "🏆 年度第一欧 · 十连四黄",
-      D13: "⚡ 三黄+双黄 · 40抽5高光",
-      X28: "🌌 5天两次非保底银河",
-      X13: "🔥 三连双黄 · 40抽7高光",
-      X12: "🎯 第1档一发2BS托蒂"
+      D13: "⚡ 三黄+双黄 · 40抽5高光"
     };
     $("#hofGrid").innerHTML = hofIds.map((id) => {
       const d = DATA.draws.find((x) => x.id === id);
@@ -338,8 +339,8 @@
         <div class="hof-card" onclick="jumpToRecord('${d.id}')">
           <div class="hof-top">
             <span class="badge ${d.account === "dahao" ? "b-dahao" : "b-xiaohao"}">${d.account === "dahao" ? "大号" : "小号"} · ${d.displayDate}</span>
+            <span class="hof-title">${hofLabels[id]}</span>
           </div>
-          <div class="hof-title">${hofLabels[id]}</div>
           <div class="hof-sub">${escHtml(d.players.slice(0, 4).join(" / "))}</div>
         </div>
       `;
@@ -2208,7 +2209,7 @@
       EF_HISTORY.commitJump("#tab-" + state.activePage, null, 0);
     };
 
-    const secIds = ["overview", "tenPullDist", "draws", "players", "coins", "coinLedgerBox", "boxes", "squadTrend", "squadTimeline", "jerseyStageSec", "jerseyTableSec", "peakOverview", "peakCharts", "peakTableSec", "peakCardsSec"];
+    const secIds = ["overview", "tenPullDist", "draws", "players", "coinOverview", "coins", "coinLedgerBox", "boxes", "squadTrend", "squadTimeline", "jerseyStageSec", "jerseyTableSec", "peakOverview", "peakCharts", "peakTableSec", "peakCardsSec"];
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (en.isIntersecting) {
