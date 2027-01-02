@@ -1303,10 +1303,12 @@
               const isBlank = /：白光/.test(st.label);
               const isMulti = /双黄|三黄|四黄|银河|2BS/.test(st.label);
               const dotCls = isBlank ? "step-blank" : isMulti ? "step-epic" : "step-hit";
-              const figHtml = st.img
-                ? `<figure class="interleaved-fig step-fig" onclick="openLightbox('${d.id}', ${findImgIdx(st.img)})">
-                    <img src="${st.img}" width="${st.w || 1280}" height="${st.h || 589}" alt="${escHtml(st.label)}" loading="lazy" />
-                  </figure>`
+              const stepImgs = st.imgs ? st.imgs : (st.img ? [{ src: st.img, w: st.w, h: st.h }] : []);
+              const figHtml = stepImgs.length
+                ? stepImgs.map((im) => `
+                  <figure class="interleaved-fig step-fig" onclick="openLightbox('${d.id}', ${findImgIdx(im.src)})">
+                    <img src="${im.src}" width="${im.w || 1280}" height="${im.h || 589}" alt="${escHtml(im.caption || st.label)}" loading="lazy" />
+                  </figure>`).join("")
                 : "";
               return `
                 <div class="pull-step ${dotCls}">
