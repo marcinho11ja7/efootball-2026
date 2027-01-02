@@ -282,51 +282,82 @@
       {
         label: "2026 年末结余金币",
         dVal: fmtNum(dEnd), xVal: fmtNum(xEnd),
-        foot: `合计结余 ${fmtNum(dEnd + xEnd)} 金币 · 大号领先 ${fmtNum(dEnd - xEnd)}`
+        foot: `合计结余 <b>${fmtNum(dEnd + xEnd)}</b> 金币 · 大号领先 <b>${fmtNum(dEnd - xEnd)}</b>`
       },
       {
         label: "15 个月已记金币花销",
         dVal: fmtNum(dSpendKnown), xVal: fmtNum(xSpendKnown),
-        foot: "大号另含 2026.3 充值648后归零 + 5月12000点卡礼包"
+        foot: "大号另含 <b>2026.3 充值648后归零</b> + <b>5月12000点卡礼包</b>"
       }
     ];
-    const drawKpi = {
-      highlight: true,
-      label: "🔥 高光券累计出货",
-      badge: `普通 ${normH} + 殿堂 ${hallH}`,
-      dVal: `${dNorm.hits} 个`,
-      dSub: `普通 ${dNorm.tickets} 张（${dNormRate}%）<br/>殿堂之路 ${dHall.tickets} 张出 ${dHall.hits} 个`,
-      xVal: `${xNorm.hits} 个`,
-      xSub: `普通 ${xNorm.tickets} 张（${xNormRate}%）<br/>殿堂之路 ${xHall.tickets} 张出 ${xHall.hits} 个`,
-      foot: `普通池 ${normT} 张出 ${normH} 个（${normRate}%） · 殿堂之路单计 ${hallT} 张出 ${hallH} 个（${hallRate}%）`,
-      onClick: "jumpToHighlightTickets()"
-    };
 
-    const renderKpiCard = (k) => `
-      <div class="kpi-card ${k.highlight ? "kpi-highlight" : ""}" ${k.onClick ? `onclick="${k.onClick}" title="点击查看全部 35 条高光券记录"` : ""}>
+    const renderCoinKpiCard = (k) => `
+      <div class="kpi-card coin-kpi-card">
         <div class="kpi-label-row">
           <span class="kpi-label">${k.label}</span>
-          ${k.badge ? `<span class="kpi-hero-badge">${k.badge}</span>` : ""}
         </div>
-        <div class="kpi-duo">
-          <div class="kpi-side">
+        <div class="kpi-duo-grid">
+          <div class="kpi-subbox dahao">
             <span class="kpi-tag dahao">大号</span>
             <span class="kpi-val">${k.dVal}</span>
-            ${k.dSub ? `<span class="kpi-sub">${k.dSub}</span>` : ""}
           </div>
-          <div class="kpi-side">
+          <div class="kpi-subbox xiaohao">
             <span class="kpi-tag xiaohao">小号</span>
             <span class="kpi-val">${k.xVal}</span>
-            ${k.xSub ? `<span class="kpi-sub">${k.xSub}</span>` : ""}
           </div>
         </div>
         <div class="kpi-foot">${k.foot}</div>
       </div>
     `;
 
-    $("#kpiGrid").innerHTML = renderKpiCard(drawKpi);
+    const drawHeroHtml = `
+      <div class="kpi-card kpi-highlight ht-hero-card" onclick="jumpToHighlightTickets()" title="点击查看全部 35 条高光券记录">
+        <div class="kpi-label-row">
+          <span class="kpi-label ht-hero-title">🔥 高光券累计出货</span>
+          <span class="kpi-hero-badge">普通 ${normH} + 殿堂 ${hallH}</span>
+        </div>
+        <div class="ht-acc-grid">
+          <div class="ht-acc-box dahao">
+            <div class="ht-acc-head">
+              <span class="kpi-tag dahao">大号</span>
+              <span class="ht-rate-pill dahao">普通 ${dNormRate}%</span>
+            </div>
+            <div class="ht-main-num">
+              <strong>${dNorm.hits}</strong><small>个</small>
+              <span class="ht-hall-plus">+ 殿堂 ${dHall.hits} 个</span>
+            </div>
+            <div class="ht-meta-rows">
+              <span>普通池 <b>${dNorm.tickets}</b> 张</span>
+              <span class="ht-dot">·</span>
+              <span>殿堂 <b>${dHall.tickets}</b> 张</span>
+            </div>
+          </div>
+          <div class="ht-acc-box xiaohao">
+            <div class="ht-acc-head">
+              <span class="kpi-tag xiaohao">小号</span>
+              <span class="ht-rate-pill xiaohao">普通 ${xNormRate}%</span>
+            </div>
+            <div class="ht-main-num">
+              <strong>${xNorm.hits}</strong><small>个</small>
+              <span class="ht-hall-plus">+ 殿堂 ${xHall.hits} 个</span>
+            </div>
+            <div class="ht-meta-rows">
+              <span>普通池 <b>${xNorm.tickets}</b> 张</span>
+              <span class="ht-dot">·</span>
+              <span>殿堂 <b>${xHall.tickets}</b> 张</span>
+            </div>
+          </div>
+        </div>
+        <div class="ht-foot-pills">
+          <span class="ht-foot-pill norm">🎟️ 普通池 <b>${normT}</b> 张出 <b>${normH}</b> 个 <em>${normRate}%</em></span>
+          <span class="ht-foot-pill hall">🏛️ 殿堂单计 <b>${hallT}</b> 张出 <b>${hallH}</b> 个 <em>${hallRate}%</em></span>
+        </div>
+      </div>
+    `;
+
+    $("#kpiGrid").innerHTML = drawHeroHtml;
     const coinKpiEl = $("#coinKpiGrid");
-    if (coinKpiEl) coinKpiEl.innerHTML = coinKpis.map(renderKpiCard).join("");
+    if (coinKpiEl) coinKpiEl.innerHTML = coinKpis.map(renderCoinKpiCard).join("");
 
     const hofIds = ["D24", "D13"];
     const hofLabels = {

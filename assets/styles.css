@@ -495,7 +495,150 @@ mark {
 .kpi-tag.xiaohao { color: var(--cyan); }
 .kpi-val { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
 .kpi-sub { font-size: 11.5px; color: var(--text-dim); font-weight: 600; }
-.kpi-foot { font-size: 11.5px; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 7px; }
+.kpi-foot { font-size: 12px; color: var(--text-dim); border-top: 1px dashed var(--border); padding-top: 8px; }
+.kpi-foot b { color: var(--text); font-weight: 700; }
+
+/* 金币总览双子卡 */
+.kpi-duo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.kpi-subbox {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.kpi-subbox.dahao { border-left: 3px solid var(--gold); }
+.kpi-subbox.xiaohao { border-left: 3px solid var(--cyan); }
+.kpi-subbox .kpi-val { font-size: 23px; font-variant-numeric: tabular-nums; }
+
+/* 高光券累计出货精致双端卡片 */
+.ht-hero-card { gap: 12px; padding: 15px 16px; }
+.ht-hero-title { font-size: 14.5px; letter-spacing: 0.01em; }
+.ht-acc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ht-acc-box {
+  background: color-mix(in srgb, var(--bg-soft) 72%, transparent);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ht-acc-box.dahao {
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), color-mix(in srgb, var(--bg-soft) 76%, transparent));
+}
+.ht-acc-box.xiaohao {
+  border-left: 3px solid var(--cyan);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), color-mix(in srgb, var(--bg-soft) 76%, transparent));
+}
+.ht-acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ht-acc-head .kpi-tag { font-size: 12.5px; font-weight: 800; }
+.ht-rate-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.ht-rate-pill.dahao {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.ht-rate-pill.xiaohao {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+[data-theme="light"] .ht-rate-pill.dahao { color: #b45309; }
+[data-theme="light"] .ht-rate-pill.xiaohao { color: #0369a1; }
+.ht-main-num {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ht-main-num strong {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ht-main-num small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.ht-hall-plus {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c084fc;
+}
+[data-theme="light"] .ht-hall-plus { color: #7e22ce; }
+.ht-meta-rows {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ht-meta-rows b {
+  color: var(--text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ht-dot { opacity: 0.45; }
+.ht-foot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(244, 63, 94, 0.28);
+}
+.ht-foot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-soft) 82%, transparent);
+  border: 1px solid var(--border);
+}
+.ht-foot-pill b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ht-foot-pill em {
+  font-style: normal;
+  font-weight: 800;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.ht-foot-pill.norm { border-color: rgba(16, 185, 129, 0.35); }
+.ht-foot-pill.norm em { color: var(--emerald); }
+.ht-foot-pill.hall { border-color: rgba(168, 85, 247, 0.38); }
+.ht-foot-pill.hall em { color: #c084fc; }
+[data-theme="light"] .ht-foot-pill.hall em { color: #7e22ce; }
 
 .hof-grid {
   display: grid;
@@ -1432,6 +1575,7 @@ mark {
   .search-wrap { order: 3; flex: 1 0 100%; max-width: none; }
   .layout-shell { padding: 14px 12px 92px; }
   .kpi-grid, .coin-kpi-grid { grid-template-columns: 1fr; }
+  .ht-acc-grid, .kpi-duo-grid { grid-template-columns: 1fr; }
   .hof-grid { grid-template-columns: 1fr; }
   .box-summary-bar { grid-template-columns: 1fr; }
   .box-grid { grid-template-columns: 1fr; }
